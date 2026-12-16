@@ -7,17 +7,19 @@ from engine import Value
 class Neuron:
 
     # neuron innately contains random weights and bias
-    def __init__(self, numinputs):
+    def __init__(self, numinputs, act='tanh'):
         self.w = [Value(random.uniform(-1, 1)) for _ in range(numinputs)]
-        # Value(0) is a better choice for Relu
+        # Value(0) could be a better choice for Relu
         self.b = Value(random.uniform(-1, 1))
-        # self.nonlin = nonlin
+        self.act = act
 
     # calling a neuron on a list on inputs should produce a single value
     def __call__(self, x):
-        act = sum((wi * xi for wi, xi in zip(self.w, x)), self.b)
-        # out = act.relu() if self.nonlin else act
-        out = act.tanh()
+        out = sum((wi * xi for wi, xi in zip(self.w, x)), self.b)
+        if self.act == 'tanh':
+            out = out.tanh()
+        if self.act == 'relu':
+            out = out.relu()
         return out
 
     # need parameters for training
@@ -33,7 +35,7 @@ class Layer:
     # calling a layer on inputs evaluates each neuron individually
     def __call__(self, x):
         outs = [n(x) for n in self.neurons]
-        return outs[0] if len(outs) == 1 else outs
+        return outs[0] if len(outs) == 1 else outs # for final layer
 
     def parameters(self):
         return [p for neuron in self.neurons for p in neuron.parameters()]
@@ -43,9 +45,10 @@ class MLP:
 
     # layersz is a list specifying the number of neurons in each layer
     # just semantics. the call function is much more important to understand
-    def __init__(self, numinputs, layersz):
+    def __init__(self, numinputs, layersz, act='tanh', out_act=None):
         sizes = [numinputs] + layersz
-        self.layers = [Layer(sizes[i], sizes[i+1]) for i in range(len(layersz))]
+        last = len(layersz) - 1
+        self.layers = [Layer(sizes[i], sizes[i+1], act=(act if i != last else out_act)) for i in range(len(layersz))]
 
     def __call__(self, x):
         for layer in self.layers:
