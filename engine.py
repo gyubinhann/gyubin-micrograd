@@ -1,12 +1,13 @@
 import math
 
+
 class Value:
     """ stores a single scalar value and its gradient """
 
     def __init__(self, data, _children=()):
         self.data = data
         self.grad = 0
-        self._backward = lambda: None # not 100% sure about the syntax
+        self._backward = lambda: None  # not 100% sure about the syntax
         self._prev = set(_children)
 
     def __add__(self, other):
@@ -47,7 +48,6 @@ class Value:
 
         return out
 
-
     def relu(self):
         # condition is self.data ≥ 0
         out = Value((0 if self.data < 0 else self.data), (self,))
@@ -70,7 +70,6 @@ class Value:
 
         return out
 
-
     def exp(self):
         x = self.data
         out = Value(math.exp(x), (self,))
@@ -79,9 +78,7 @@ class Value:
             self.grad += out.data * out.grad
 
         out._backward = _backward
-        
         return out
-
 
     def backward(self):
         # run Tarjan's algorithm to toposort
@@ -101,26 +98,25 @@ class Value:
         for elem in reversed(topo):
             elem._backward()
 
-
-    def __neg__(self): # -self
+    def __neg__(self):  # -self
         return self * -1
 
-    def __radd__(self, other): # other + self
+    def __radd__(self, other):  # other + self
         return self + other
 
-    def __sub__(self, other): # self - other
+    def __sub__(self, other):  # self - other
         return self + (-other)
 
-    def __rsub__(self, other): # other - self
+    def __rsub__(self, other):  # other - self
         return other + (-self)
 
-    def __rmul__(self, other): # other * self
+    def __rmul__(self, other):  # other * self
         return self * other
 
-    def __truediv__(self, other): # self / other
+    def __truediv__(self, other):  # self / other
         return self * other ** -1
 
-    def __rtruediv__(self, other): # other / self
+    def __rtruediv__(self, other):  # other / self
         return other * self ** -1
 
     def __repr__(self):

@@ -3,6 +3,7 @@
 import random
 from engine import Value
 
+
 # a neuron combines weights and inputs and a bias to produce a single value
 class Neuron:
 
@@ -26,6 +27,7 @@ class Neuron:
     def parameters(self):
         return self.w + [self.b]
 
+
 # layers are independent lists of neurons
 class Layer:
 
@@ -35,10 +37,11 @@ class Layer:
     # calling a layer on inputs evaluates each neuron individually
     def __call__(self, x):
         outs = [n(x) for n in self.neurons]
-        return outs[0] if len(outs) == 1 else outs # for final layer
+        return outs[0] if len(outs) == 1 else outs  # for final layer
 
     def parameters(self):
         return [p for neuron in self.neurons for p in neuron.parameters()]
+
 
 # an MLP is a cumulation on hidden layers and an output layer
 class MLP:
